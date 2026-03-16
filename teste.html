@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Processar Arquivos - Integração n8n</title>
+
+    <style>
+
+        body {
+
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+
+        }
+
+
+        .container {
+
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+
+        }
+
+
+
+        h2 {
+
+            text-align: center;
+            color: #333;
+            margin-bottom: 1.5rem;
+
+        }
+
+
+
+        .platform-selector {
+
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 1.5rem;
+
+        }
+
+
+
+        .radio-label {
+
+            cursor: pointer;
+            padding: 10px 20px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+
+            font-weight: bold;
+
+            color: #555;
+
+        }
+
+
+
+        input[type="radio"] {
+
+            display: none;
+
+        }
+
+
+
+        input[type="radio"]:checked + .radio-label {
+
+            border-color: #ff9900;
+
+            background-color: #fff8e1;
+
+            color: #e65100;
+
+        }
+
+
+
+        #shopee-option:checked + label {
+
+            border-color: #ee4d2d;
+
+            background-color: #ffeee8;
+
+            color: #ee4d2d;
+
+        }
+
+
+
+        .file-group {
+
+            margin-bottom: 1rem;
+
+            display: none;
+
+            animation: fadeIn 0.5s;
+
+        }
+
+
+
+        .file-group.active {
+
+            display: block;
+
+        }
+
+
+
+        label.input-label {
+
+            display: block;
+
+            margin-bottom: 0.5rem;
+
+            color: #666;
+
+            font-size: 0.9rem;
+
+        }
+
+
+
+        input[type="file"] {
+
+            width: 100%;
+
+            padding: 10px;
+
+            background: #f9f9f9;
+
+            border: 1px solid #ddd;
+
+            border-radius: 4px;
+
+            box-sizing: border-box; 
+
+        }
+
+
+
+        button {
+
+            width: 100%;
+
+            padding: 12px;
+
+            background-color: #27ae60;
+
+            color: white;
+
+            border: none;
+
+            border-radius: 5px;
+
+            font-size: 1rem;
+
+            cursor: pointer;
+
+            transition: background 0.3s;
+
+            margin-top: 10px;
+
+        }
+
+
+
+        button:hover {
+
+            background-color: #219150;
+
+        }
+
+
+
+        button:disabled {
+
+            background-color: #ccc;
+
+            cursor: not-allowed;
+
+        }
+
+
+
+        .status-message {
+
+            margin-top: 15px;
+
+            text-align: center;
+
+            font-size: 0.9rem;
+
+        }
+
+
+
+        @keyframes fadeIn {
+
+            from { opacity: 0; transform: translateY(-10px); }
+
+            to { opacity: 1; transform: translateY(0); }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+
+<div class="container">
+
+    <h2>Enviar Arquivos</h2>
+
+
+
+    <div class="platform-selector">
+
+        <div>
+
+            <input type="radio" id="mercadolivre" name="platform" value="mercadolivre" checked onchange="toggleForm()">
+            <label for="mercadolivre" class="radio-label">Mercado Livre</label>
+
+        </div>
+
+        <div>
+
+            <input type="radio" id="shopee" name="platform" value="shopee" onchange="toggleForm()">
+
+            <label for="shopee" class="radio-label" id="shopee-option">Shopee</label>
+
+        </div>
+
+    </div>
+
+
+
+    <form id="uploadForm">
+
+        <div id="fields-ml" class="file-group active">
+
+            <label class="input-label">Planilha Mercado Livre</label>
+
+            <input type="file" name="Relatorio" id="ml_file1">
+
+            
+
+            <label class="input-label" style="margin-top:10px;">Planilha Mercado Pago</label>
+
+            <input type="file" name="Settelement" id="ml_file2">
+
+        </div>
+
+
+
+        <div id="fields-shopee" class="file-group">
+
+            <label class="input-label">Arquivo Shopee</label>
+
+            <input type="file" name="arquivo_shopee" id="shopee_file">
+
+        </div>
+
+
+
+        <button type="submit" id="submitBtn">Enviar e Baixar Relatório</button>
+
+    </form>
+
+    
+
+    <div class="status-message" id="statusMsg"></div>
+
+</div>
+
+
+
+<script>
+
+    // URL DE POST (RECEBIMENTO)
+
+    const WEBHOOK_URL = "https://n8n.srv1094770.hstgr.cloud/webhook/Formulario";
+
+
+
+    function toggleForm() {
+
+        const isML = document.getElementById('mercadolivre').checked;
+        const fieldsML = document.getElementById('fields-ml');
+        const fieldsShopee = document.getElementById('fields-shopee');
+
+
+
+        if (isML) {
+
+            fieldsML.classList.add('active');
+
+            fieldsShopee.classList.remove('active');
+
+        } else {
+
+            fieldsML.classList.remove('active');
+
+            fieldsShopee.classList.add('active');
+
+        }
+
+    }
+
+
+
+    document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+
+        e.preventDefault();
+
+        
+
+        const btn = document.getElementById('submitBtn');
+
+        const status = document.getElementById('statusMsg');
+
+        const formData = new FormData();
+
+        
+
+        const platform = document.querySelector('input[name="platform"]:checked').value;
+
+        formData.append('plataforma', platform);
+
+
+
+        if (platform === 'mercadolivre') {
+
+            const f1 = document.getElementById('ml_file1').files[0];
+
+            const f2 = document.getElementById('ml_file2').files[0];
+
+            
+
+            if(f1) formData.append('Relatorio', f1);
+
+            if(f2) formData.append('Settelement', f2);
+
+            
+
+        } else {
+
+            const fS = document.getElementById('shopee_file').files[0];
+
+            if(fS) formData.append('arquivo_shopee', fS);
+
+        }
+
+
+
+        btn.disabled = true;
+
+        btn.innerText = "Processando...";
+
+        status.innerText = "Enviando e aguardando retorno do arquivo...";
+
+        status.style.color = "#666";
+
+
+
+        try {
+
+            const response = await fetch(WEBHOOK_URL, {
+
+                method: 'POST',
+
+                body: formData
+
+            });
+
+
+
+            if (response.ok) {
+
+                // --- LÓGICA DE DOWNLOAD ---
+
+                
+
+                // 1. Pega o conteúdo binário (o arquivo) da resposta
+
+                const blob = await response.blob();
+
+                
+
+                // 2. Cria uma URL temporária para esse arquivo
+
+                const downloadUrl = window.URL.createObjectURL(blob);
+
+                
+
+                // 3. Cria um link invisível HTML
+
+                const a = document.createElement('a');
+
+                a.href = downloadUrl;
+
+                
+
+                // 4. Define o nome do arquivo que será baixado
+
+                // Tenta pegar o nome do arquivo do Header 'Content-Disposition' se existir, senão usa um padrão
+
+                const contentDisposition = response.headers.get('Content-Disposition');
+
+                let fileName = 'relatorio_final.csv';
+
+                if (contentDisposition && contentDisposition.indexOf('filename=') !== -1) {
+
+                    // Tenta extrair o nome do arquivo vindo do servidor
+
+                    let filenameMatch = contentDisposition.match(/filename="?([^"]+)"?/);
+
+                    if (filenameMatch.length === 2) fileName = filenameMatch[1];
+
+                }
+
+                a.download = fileName;
+
+                
+
+                // 5. Adiciona o link ao corpo, clica nele e depois remove
+
+                document.body.appendChild(a);
+
+                a.click();
+
+                a.remove();
+
+                
+
+                // 6. Atualiza mensagem
+
+                status.innerText = "✅ Sucesso! O download deve iniciar automaticamente.";
+
+                status.style.color = "green";
+
+                
+
+            } else {
+
+                status.innerText = "❌ Erro no processamento. Tente novamente.";
+
+                status.style.color = "red";
+
+            }
+
+        } catch (error) {
+
+            console.error(error);
+
+            status.innerText = "❌ Erro de conexão.";
+
+            status.style.color = "red";
+
+        } finally {
+
+            btn.disabled = false;
+
+            btn.innerText = "Enviar e Baixar Relatório";
+
+        }
+
+    });
+
+</script>
+
+
+
+</body>
+
+</html>
