@@ -1,0 +1,19 @@
+{
+  "name": "teste-calculo-lucro",
+  "version": "1.0.0",
+  "description": "Painel web para analisar campanhas com base no Relatorio_campanhas e nas regras de Product Ads.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "test": "echo \"No automated tests configured\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.2.1",
+    "xlsx": "^0.18.5"
+  }
+}

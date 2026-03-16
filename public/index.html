@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Radar Product Ads</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Manrope:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="background-orb orb-a"></div>
+    <div class="background-orb orb-b"></div>
+    <div class="page-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Análise automatizada de campanhas</p>
+          <h1>Radar Product Ads</h1>
+          <p class="hero-copy">
+            A interface lê o relatório de campanhas, compara as janelas de 7, 15 e 30 dias e aplica
+            as regras do documento para dizer se o ads está bom, em atenção ou ruim.
+          </p>
+        </div>
+        <div class="hero-panel">
+          <div class="hero-stat">
+            <span>Fonte padrão</span>
+            <strong id="source-file">Relatorio_campanhas</strong>
+          </div>
+          <div class="hero-stat">
+            <span>Janela disponível</span>
+            <strong id="date-range">Carregando...</strong>
+          </div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="control-panel panel">
+          <div class="panel-heading">
+            <h2>Configuração</h2>
+            <p>Você pode usar a planilha padrão do projeto ou enviar outra `.xlsx`.</p>
+          </div>
+
+          <form id="analysis-form" class="config-form">
+            <label class="field field-file">
+              <span>Planilha opcional</span>
+              <input id="spreadsheet-input" type="file" accept=".xlsx,.xls" />
+            </label>
+
+            <div class="field-grid">
+              <label class="field">
+                <span>Perfil de margem</span>
+                <select id="margin-profile"></select>
+              </label>
+
+              <label class="field">
+                <span>ROAS ideal</span>
+                <input id="ideal-roas" type="number" min="1" step="0.1" />
+              </label>
+
+              <label class="field">
+                <span>Piso ROAS</span>
+                <input id="low-roas-floor" type="number" min="1" step="0.1" />
+              </label>
+
+              <label class="field">
+                <span>ROAS muito alto</span>
+                <input id="high-roas-threshold" type="number" min="1" step="0.1" />
+              </label>
+
+              <label class="field">
+                <span>ACOS máximo (%)</span>
+                <input id="max-acos" type="number" min="0.1" step="0.1" />
+              </label>
+
+              <label class="field">
+                <span>TACOS máximo (%)</span>
+                <input id="max-tacos" type="number" min="0.1" step="0.1" />
+              </label>
+
+              <label class="field">
+                <span>Mínimo de impressões</span>
+                <input id="low-impressions-threshold" type="number" min="0" step="1" />
+              </label>
+
+              <label class="field">
+                <span>Mínimo de cliques</span>
+                <input id="low-clicks-threshold" type="number" min="0" step="1" />
+              </label>
+
+              <label class="field">
+                <span>Perda por orçamento (%)</span>
+                <input id="budget-loss-threshold" type="number" min="0" step="0.1" />
+              </label>
+
+              <label class="field">
+                <span>Perda por classificação (%)</span>
+                <input id="ranking-loss-threshold" type="number" min="0" step="0.1" />
+              </label>
+
+              <label class="field">
+                <span>Tolerância de oscilação (%)</span>
+                <input id="slight-deviation-tolerance" type="number" min="0" step="0.1" />
+              </label>
+
+              <label class="field">
+                <span>Melhora mínima (%)</span>
+                <input id="improvement-threshold" type="number" min="0" step="0.1" />
+              </label>
+            </div>
+
+            <div class="actions-row">
+              <button type="submit" class="button-primary">Rodar análise</button>
+              <button type="button" id="reset-button" class="button-secondary">Voltar ao padrão</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="overview panel">
+          <div class="panel-heading">
+            <h2>Painel geral</h2>
+            <p id="summary-text">Carregando indicadores...</p>
+          </div>
+
+          <div id="summary-cards" class="summary-grid"></div>
+
+          <div class="priority-block">
+            <div>
+              <h3>Prioridades</h3>
+              <p>Campanhas que merecem atenção primeiro.</p>
+            </div>
+            <div id="priority-list" class="priority-list"></div>
+          </div>
+        </section>
+      </main>
+
+      <section class="catalog panel">
+        <div class="catalog-head">
+          <div>
+            <h2>Campanhas</h2>
+            <p>Filtro rápido por qualidade e busca por nome.</p>
+          </div>
+          <div class="catalog-controls">
+            <input id="search-input" type="search" placeholder="Buscar campanha" />
+            <div class="filter-group">
+              <button type="button" class="filter-chip active" data-filter="all">Todas</button>
+              <button type="button" class="filter-chip" data-filter="Bom">Bom</button>
+              <button type="button" class="filter-chip" data-filter="Atenção">Atenção</button>
+              <button type="button" class="filter-chip" data-filter="Ruim">Ruim</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="campaign-list" class="campaign-list"></div>
+      </section>
+    </div>
+
+    <template id="campaign-card-template">
+      <article class="campaign-card">
+        <div class="campaign-topline">
+          <div>
+            <p class="campaign-name"></p>
+            <p class="campaign-meta"></p>
+          </div>
+          <span class="verdict-badge"></span>
+        </div>
+
+        <div class="metrics-grid"></div>
+
+        <div class="diagnostics-list"></div>
+
+        <div class="recommendation-list"></div>
+      </article>
+    </template>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
